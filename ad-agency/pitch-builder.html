@@ -85,7 +85,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <header class="band"><div class="wrap">
   <div class="reg" aria-hidden="true"><i style="background:var(--c)"></i><i style="background:var(--m)"></i><i style="background:var(--y)"></i><i style="background:var(--ink)"></i></div>
   <h1>Ad Pitch Builder</h1>
-  <p class="lede">Log a prospect and the competitor ads you found in the Meta Ad Library. The longest-running ads float to the top: those are the angles to remake. You get three spec-ad briefs and a ready-to-send pitch.</p>
+  <p class="lede">Log a prospect and the competitor ads you found in the Meta Ad Library. The longest-running ads float to the top: those are the angles to remake. You get three spec-ad briefs and a ready-to-send pitch email, tuned for US med spas, remodelers and dentists.</p>
 </div></header>
 
 <main>
@@ -98,7 +98,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
         <div><label for="p-owner">Owner's first name</label><input id="p-owner"></div>
       </div>
       <div class="f2">
-        <div><label for="p-niche">Type of business</label><input id="p-niche"></div>
+        <div><label for="p-niche">Niche</label><select id="p-niche"><option value="medspa">Med spa</option><option value="remodel">Home remodeler</option><option value="dental">Cosmetic / implant dentist</option><option value="other">Other local business</option></select></div>
         <div><label for="p-city">City or area</label><input id="p-city"></div>
       </div>
       <div class="f2">
@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <section class="band" style="border-top:1px solid var(--line)"><div class="wrap pitch">
   <div>
     <h2>Pitch message</h2>
-    <label for="msg">Edit before sending. Attach the three mock-ups.</label>
+    <label for="msg">Edit before sending. Replace the words in capitals, and link a short screen video showing the competitor and your three mock-ups.</label>
     <textarea id="msg"></textarea>
     <div class="bar2"><button class="go" type="button" id="copy">Copy pitch</button><button type="button" id="copyf">Copy follow-ups</button><span class="ok" id="ok" role="status"></span></div>
   </div>
@@ -151,6 +151,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
       <li>Only claims the prospect can back up: real prices, real rating, real offer.</li>
       <li>No "Are you…?" personal questions in the ad text (Meta rejects them).</li>
       <li>Naming the competitor in your private pitch is fine: it's public Ad Library data.</li>
+      <li>US cold email: real name, your mailing address and an opt-out line (CAN-SPAM). No cold texts.</li>
       <li>Follow up on day 3 and day 7, then stop.</li>
     </ul>
   </div>
@@ -168,8 +169,37 @@ const HOOKS={
   offer:{n:'Offer first',t:p=>`${p.offer||'This month only: a special offer'} at ${p.name}. Message us to book.`,v:'Offer in big text, then a clear shot of what they get.'},
   question:{n:'Curiosity question',t:p=>`Why do people in ${p.city} travel across town for ${p.name}?`,v:'Answer the question in 3 fast cuts: the place, the result, the people.'},
   bts:{n:'Behind the scenes',t:p=>`A day at ${p.name}: what really goes into your ${p.service}.`,v:'Phone-shot reel of the owner or team at work, natural sound.'},
-  myth:{n:'Myth-busting',t:p=>`"${p.service} is expensive." Not at ${p.name}. Here's why.`,v:'Bold myth on screen, crossed out, then the real answer and price.'}
+  myth:{n:'Myth-busting',t:p=>`"${p.service} is expensive." Not at ${p.name}. Here's why.`,v:'Bold myth on screen, crossed out, then the real answer and price.'},
+  ba:{n:'Before / after',t:p=>`Before and after: a recent ${p.city} project by ${p.name}.`,v:'Split screen or swipe: the same angle before and after, real project only.'}
 };
+/* Niche presets: hook wording, call to action and samples for the 3 US niches */
+const NICHES={
+  medspa:{plural:'med spas',service:'Botox',cta:'Book now',h:{
+    price:p=>`What does Botox really cost in ${p.city}? Our price per unit, on screen.`,
+    pain:p=>`Booked solid everywhere else? ${p.name} has openings this week.`,
+    myth:p=>`"Botox looks frozen." Not when it's done right. Meet our injector at ${p.name}.`,
+    bts:p=>`Meet the nurse injector at ${p.name}: what your first visit looks like.`,
+    ba:p=>`Real clients, real results at ${p.name}. Book a free consult.`},
+    v:{price:'Price per unit in the first second, then the treatment room and the injector.',ba:'Meta limits cosmetic before/after photos: use calm treatment footage and real reviews instead.'}},
+  remodel:{plural:'remodelers',service:'a kitchen remodel',cta:'Get a free quote',h:{
+    price:p=>`What does a kitchen remodel really cost in ${p.city}? Real numbers from our last 3 projects.`,
+    pain:p=>`Still cooking in a 1990s kitchen? See what ${p.name} built in 4 weeks.`,
+    bts:p=>`Walk through a finished ${p.city} kitchen with the owner of ${p.name}.`,
+    myth:p=>`"A remodel takes forever." Ours run on a written schedule. Here's how.`,
+    ba:p=>`Before and after: a ${p.city} kitchen by ${p.name}. Swipe to see it.`},
+    v:{price:'Three finished kitchens with a price range on each, then the free-consult offer.',ba:'Carousel: before photo, 2 progress shots, 3 after photos of one real project.'}},
+  dental:{plural:'dentists',service:'Invisalign',cta:'Book a free consult',h:{
+    price:p=>`Invisalign in ${p.city}: what it really costs, and the monthly option.`,
+    pain:p=>`Looking for a dentist in ${p.city} who explains everything first? Meet ${p.name}.`,
+    myth:p=>`"Invisalign is too expensive." Here's how ${p.name} makes it monthly.`,
+    bts:p=>`What happens at a free Invisalign consult at ${p.name}? Here's all of it.`,
+    ba:p=>`Smiles from ${p.name} patients, shared with their permission.`},
+    v:{price:'Dentist face to camera, price range and monthly option on screen (only if they offer financing).',ba:'Health ad rules apply: patient consent in writing, no promised results.'}},
+  other:{plural:'',service:'',cta:'Book now',h:{},v:{}}
+};
+const nk=()=>NICHES[S.p.niche]?S.p.niche:'other';
+const hookText=(k,p)=>(NICHES[nk()].h[k]||HOOKS[k].t)(p);
+const hookVis=k=>NICHES[nk()].v[k]||HOOKS[k].v;
 const FORMATS=['Reel','Image','Carousel','Video'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -181,20 +211,33 @@ const daysOf=a=>{const d=parse(a.start);return d?Math.max(0,Math.round((today()-
 const tier=d=>d>=90?[3,'Proven']:d>=60?[2,'Strong']:d>=30?[1,'Promising']:[0,'Too new'];
 const score=a=>daysOf(a)*(1+0.15*(Math.max(1,+a.versions||1)-1));
 
-const SAMPLE=()=>({p:{name:'Sea Breeze Dental',owner:'Priya',niche:'dental clinic',city:'Panaji',rating:'4.8',reviews:'212',ads:'0',offer:'Free check-up and X-ray this month'},
-  ads:[
-  {comp:'Coastline Dental Care',hook:'price',format:'Reel',start:ago(118),versions:4,text:'Stop overpaying for cleaning. Our price, on screen.'},
-  {comp:'Coastline Dental Care',hook:'proof',format:'Carousel',start:ago(64),versions:2,text:'5 reviews from patients this month'},
-  {comp:'SmileWorks Goa',hook:'offer',format:'Image',start:ago(41),versions:1,text:'Free consultation for braces, this month only'},
-  {comp:'SmileWorks Goa',hook:'bts',format:'Reel',start:ago(12),versions:1,text:'A morning at the clinic'},
-  {comp:'Coastline Dental Care',hook:'pain',format:'Video',start:ago(9),versions:3,text:'Tooth pain at night? Same-day appointments'}]});
-const BLANK=()=>({p:{name:'',owner:'',niche:'',city:'',rating:'',reviews:'',ads:'',offer:''},ads:[{comp:'',hook:'price',format:'Reel',start:'',versions:1,text:''}]});
+const A=(comp,hook,format,days,versions,text)=>({comp,hook,format,start:ago(days),versions,text});
+const SAMPLES={
+  medspa:()=>({p:{name:'Glow Theory Med Spa',owner:'Megan',niche:'medspa',city:'Frisco, TX',rating:'4.9',reviews:'186',ads:'0',offer:'$11/unit Botox for new clients'},ads:[
+    A('Radiance Aesthetics','price','Reel',132,5,'$10/unit Botox every Tuesday'),
+    A('Luxe Skin Studio','offer','Image',77,2,'$99 HydraFacial, first visit'),
+    A('Radiance Aesthetics','bts','Reel',48,1,'Meet our nurse injector'),
+    A('Luxe Skin Studio','proof','Carousel',21,1,'5-star reviews montage')]}),
+  remodel:()=>({p:{name:'Oakline Remodeling',owner:'Dave',niche:'remodel',city:'Naperville, IL',rating:'4.9',reviews:'74',ads:'0',offer:'Free in-home design consultation'},ads:[
+    A('Prairie Kitchen & Bath','ba','Carousel',151,6,'Kitchen before/after, 6 projects'),
+    A('Prairie Kitchen & Bath','price','Video',88,2,'What a kitchen costs in 2026'),
+    A('Summit Home Builders','offer','Image',35,1,'Free 3D design with every quote'),
+    A('Summit Home Builders','bts','Reel',14,1,'Owner walks a finished basement')]}),
+  dental:()=>({p:{name:'Willow Creek Dental',owner:'Anita',niche:'dental',city:'Boise, ID',rating:'4.9',reviews:'341',ads:'0',offer:'Free Invisalign consult and 3D scan'},ads:[
+    A('Treasure Valley Smiles','offer','Image',109,4,'Free Invisalign consult + scan'),
+    A('Bright Peak Dental','price','Video',66,2,'Invisalign from $99/month'),
+    A('Treasure Valley Smiles','proof','Reel',40,1,'Patient video testimonial'),
+    A('Bright Peak Dental','question','Image',8,1,'Why Boise picks us for implants')]})
+};
+SAMPLES.other=()=>({...SAMPLES.medspa(),p:{name:'',owner:'',niche:'other',city:'',rating:'',reviews:'',ads:'',offer:''}});
+const SAMPLE=k=>(SAMPLES[k]||SAMPLES.medspa)();
+const BLANK=k=>({p:{name:'',owner:'',niche:k||'medspa',city:'',rating:'',reviews:'',ads:'',offer:''},ads:[{comp:'',hook:'price',format:'Reel',start:'',versions:1,text:''}]});
 
 let S;
-try{S=JSON.parse(localStorage.getItem('pitch-builder')||'null')}catch(e){S=null}
-if(!S||!S.p||!Array.isArray(S.ads))S=SAMPLE();
+try{S=JSON.parse(localStorage.getItem('pitch-builder-us')||'null')}catch(e){S=null}
+if(!S||!S.p||!Array.isArray(S.ads))S=SAMPLE('medspa');
 let edited=false;
-const save=()=>{try{localStorage.setItem('pitch-builder',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('pitch-builder-us',JSON.stringify(S))}catch(e){}};
 const PF=['name','owner','niche','city','rating','reviews','ads','offer'];
 
 function drawAds(){
@@ -209,7 +252,7 @@ function drawAds(){
   </div>`).join('')||'<p class="empty">No ads yet. Add the competitor ads you found.</p>';
 }
 function ranked(){return S.ads.filter(a=>a.start).map(a=>({...a,d:daysOf(a),sc:score(a)})).sort((x,y)=>y.sc-x.sc)}
-function prospect(){const p=S.p;return{name:p.name||'your business',owner:p.owner||'there',city:p.city||'your area',service:p.niche?p.niche.replace(/ (clinic|studio|shop|salon|centre|center)$/i,'')+' care':'this',niche:p.niche||'business',rating:p.rating,reviews:p.reviews,offer:p.offer}}
+function prospect(){const p=S.p,n=NICHES[nk()];return{name:p.name||'your business',owner:p.owner||'there',city:p.city||'your area',service:n.service||'this',niche:n.plural||'businesses',rating:p.rating,reviews:p.reviews,offer:p.offer}}
 function draw(){
   const r=ranked(),p=prospect(),max=Math.max(90,...r.map(a=>a.d));
   const comps=[...new Set(S.ads.filter(a=>a.comp).map(a=>a.comp))];
@@ -226,28 +269,34 @@ function draw(){
   for(const a of r){if(!seen.has(a.hook)){seen.add(a.hook);pick.push(a)}if(pick.length===3)break}
   for(const k of ['proof','offer','price']){if(pick.length<3&&!seen.has(k)){seen.add(k);pick.push({hook:k,format:'Image',d:null,comp:''})}}
   $('briefs').innerHTML=pick.map(a=>{const h=HOOKS[a.hook];return`<article class="brief">
-    <div class="phone"><div class="who"><i></i>${esc(p.name)} · Sponsored</div><p>${esc(h.t(p))}</p><span class="cta">${a.format==='Reel'||a.format==='Video'?'Send WhatsApp message':'Book now'}</span></div>
+    <div class="phone"><div class="who"><i></i>${esc(p.name)} · Sponsored</div><p>${esc(hookText(a.hook,p))}</p><span class="cta">${esc(NICHES[nk()].cta)}</span></div>
     <dl class="body"><dt>Angle</dt><dd>${esc(h.n)} · ${esc(a.format)}</dd>
     <dt>Why</dt><dd>${a.d!=null?`${esc(a.comp)} has run this angle for ${a.d} days.`:'Filler: no competitor ad with this angle yet. A safe default for local businesses.'}</dd>
-    <dt>Visual plan</dt><dd>${esc(h.v)}</dd></dl></article>`}).join('');
+    <dt>Visual plan</dt><dd>${esc(hookVis(a.hook))}</dd></dl></article>`}).join('');
   if(!edited)$('msg').value=pitch(r,p,comps);
 }
 function pitch(r,p,comps){
   const top=r[0],c=top?.comp||comps[0]||'a competitor';
   const n=S.ads.filter(a=>a.comp===c).length;
   const theirs=S.p.ads===''||+S.p.ads===0?`I couldn't find any ads for ${p.name}.`:`${p.name} has ${S.p.ads} running.`;
-  return`Hi ${p.owner}, I run ads for local ${p.niche}s in ${p.city}.
+  return`Subject: ${top?`${c}'s ad has run for ${top.d} days`:`3 ads I made for ${p.name}`}
 
-I checked the Meta Ad Library: ${c} is running ${n} ad${n===1?'':'s'} right now${top?`, and one has been live for ${top.d} days, which usually means it's bringing them customers`:''}. ${theirs}
+Hi ${p.owner},
 
-So I made 3 ads for you using the same kind of angle, with your own photos${p.reviews?` and your ${p.reviews} reviews`:''} (attached). They're yours to keep either way.
+I run Meta ads for ${p.niche} and checked the Ad Library for ${p.city}. ${c} is running ${n} ad${n===1?'':'s'} right now${top?`, and one has been live for ${top.d} days, which usually means it's bringing them customers`:''}. ${theirs}
 
-Want me to run them for 2 weeks and see what comes in?`}
+So I made 3 ads for you using the same kind of angle, with your own photos${p.reviews?` and your ${p.reviews} reviews`:''}. Here's a 90-second video walking through them: VIDEO LINK
+
+They're yours to keep either way. Want me to run them for 14 days and see what comes in?
+
+YOUR NAME
+YOUR BUSINESS ADDRESS
+If you'd rather not hear from me again, just reply "no thanks".`}
 const FOLLOW=()=>{const p=prospect(),c=ranked()[0]?.comp||'your competitor';return`Day 3:
 Hi ${p.owner}, did you get a chance to look at the 3 ads? Happy to change the offer or photos if something feels off.
 
 Day 7:
-Last message from me on this. If you ever want to test ads, the 3 mock-ups are yours. ${c}'s ad is still running, by the way. Good luck with the season!`};
+Last message from me on this. If you ever want to test ads, the 3 mock-ups are yours. ${c}'s ad is still running, by the way. Wishing you a great quarter!`};
 
 function fillP(){for(const k of PF)$('p-'+k).value=S.p[k]??''}
 document.addEventListener('input',e=>{
@@ -261,8 +310,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.k){S.ads[+e.target.dataset.i][e.target.dataset.k]=e.target.value;edited=false;save();draw()}});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){S.ads.splice(+d.dataset.del,1);save();drawAds();draw()}});
 $('add').onclick=()=>{S.ads.push({comp:S.ads.at(-1)?.comp||'',hook:'price',format:'Reel',start:'',versions:1,text:''});save();drawAds();draw();$('c'+(S.ads.length-1)).focus()};
-$('reset').onclick=()=>{S=BLANK();edited=false;save();fillP();drawAds();draw()};
-$('sample').onclick=()=>{S=SAMPLE();edited=false;save();fillP();drawAds();draw()};
+$('reset').onclick=()=>{S=BLANK(S.p.niche);edited=false;save();fillP();drawAds();draw()};
+$('sample').onclick=()=>{S=SAMPLE(nk());edited=false;save();fillP();drawAds();draw()};
 const copy=async txt=>{try{await navigator.clipboard.writeText(txt);$('ok').textContent='Copied'}catch(e){$('msg').select();$('ok').textContent='Select and copy manually'}setTimeout(()=>$('ok').textContent='',2500)};
 $('copy').onclick=()=>copy($('msg').value);
 $('copyf').onclick=()=>copy(FOLLOW());
