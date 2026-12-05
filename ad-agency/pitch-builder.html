@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad Pitch Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a one-person ad agency, quick and confident
+   IDEA a printer's proof sheet: CMYK registration colours, ruled job tickets
+   PICTURE ranked bars of competitor ads by days running, winners marked in magenta
+   COLOUR white ground, black ink, magenta lead, cyan support, yellow accent
+   TYPE Archivo wide 800 for titles and figures, Archivo for text
+   LAYOUT laptop: inputs left, ranked chart right; below, three spec-ad briefs then the pitch. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121014);--ink:light-dark(#111,#f2eef2);--mute:light-dark(#5d5860,#aaa3ab);--line:light-dark(#dedadf,#332e35);--panel:light-dark(#faf8fa,#1b181d);--m:#e6007e;--c:#0095d0;--y:#ffd400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--m);padding-bottom:8px}
+.reg{display:flex;gap:6px;margin-bottom:14px}.reg i{width:22px;height:10px;display:block}
+h1{font-stretch:115%;font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h2{font-stretch:112%;font-weight:800;font-size:22px;line-height:1.15;margin:0 0 12px}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px}
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:9px 10px;width:100%;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--c);outline-offset:1px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.f1{margin-bottom:12px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+button.go{background:var(--m);border-color:var(--m);color:#fff}
+button.go:hover{background:var(--ink);border-color:var(--ink)}
+.ads{display:grid;gap:10px;margin-bottom:12px}
+.ad{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;padding:10px;border:1px solid var(--line);background:var(--bg)}
+.ad .hook{grid-column:1/-1}
+.ad .x{min-height:44px;width:44px;padding:0;border-width:1px}
+.chart{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:10px;align-items:center}
+.row b{display:block;font-weight:700;line-height:1.25}
+.row small{color:var(--mute);font-size:13px}
+.bar{height:14px;background:var(--line);margin-top:6px}
+.bar span{display:block;height:100%;background:var(--c)}
+.row.win .bar span{background:var(--m)}
+.days{font-stretch:115%;font-weight:800;font-size:24px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.days small{display:block;font-size:13px;font-weight:400;color:var(--mute);font-stretch:100%}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.t3{background:var(--m);color:#fff}.t2{background:var(--y);color:#111}.t1{background:var(--c);color:#fff}.t0{border:1px solid var(--line);color:var(--mute)}
+.gap{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:0 0 20px}
+.gap div{border-top:4px solid var(--ink);padding-top:6px}
+.gap strong{display:block;font-stretch:115%;font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1}
+.gap span{font-size:14px;color:var(--mute)}
+.gap .hot{border-color:var(--m)}.gap .hot strong{color:var(--m)}
+.briefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.brief{border:1px solid var(--line);display:flex;flex-direction:column}
+.phone{background:var(--ink);color:var(--bg);padding:14px 14px 18px;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.phone .who{font-size:13px;display:flex;gap:8px;align-items:center}
+.phone .who i{width:22px;height:22px;border-radius:50%;background:var(--y);display:block}
+.phone p{font-stretch:110%;font-weight:800;font-size:clamp(18px,2vw,22px);line-height:1.15;margin:0;text-wrap:balance}
+.phone .cta{align-self:flex-start;background:var(--m);color:#fff;font-size:13px;font-weight:700;padding:4px 10px}
+.brief .body{padding:14px;font-size:15px}
+.brief dt{font-size:13px;color:var(--mute);margin-top:8px}
+.brief dd{margin:0}
+.pitch{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}
+textarea{min-height:300px;line-height:1.5;resize:vertical}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ok{color:var(--c);font-weight:700;font-size:14px}
+.rules li{margin-bottom:6px}
+.note{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:20px;border:1px dashed var(--line)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(min-width:761px){.grid>div:last-child{position:sticky;top:20px}}
+@media(max-width:900px){.briefs{grid-template-columns:minmax(0,1fr)}.phone{aspect-ratio:auto;min-height:170px;gap:14px}}
+@media(max-width:760px){.grid,.pitch{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.f2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.bar span{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="reg" aria-hidden="true"><i style="background:var(--c)"></i><i style="background:var(--m)"></i><i style="background:var(--y)"></i><i style="background:var(--ink)"></i></div>
+  <h1>Ad Pitch Builder</h1>
+  <p class="lede">Log a prospect and the competitor ads you found in the Meta Ad Library. The longest-running ads float to the top: those are the angles to remake. You get three spec-ad briefs and a ready-to-send pitch.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap grid">
+  <div>
+    <div class="panel">
+      <h2>Prospect</h2>
+      <div class="f2">
+        <div><label for="p-name">Business name</label><input id="p-name"></div>
+        <div><label for="p-owner">Owner's first name</label><input id="p-owner"></div>
+      </div>
+      <div class="f2">
+        <div><label for="p-niche">Type of business</label><input id="p-niche"></div>
+        <div><label for="p-city">City or area</label><input id="p-city"></div>
+      </div>
+      <div class="f2">
+        <div><label for="p-rating">Google rating</label><input id="p-rating" inputmode="decimal"></div>
+        <div><label for="p-reviews">Review count</label><input id="p-reviews" inputmode="numeric"></div>
+      </div>
+      <div class="f2">
+        <div><label for="p-ads">Their active ads</label><input id="p-ads" inputmode="numeric"></div>
+        <div><label for="p-offer">Offer they can run</label><input id="p-offer"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>Competitor ads found</h2>
+      <div class="ads" id="ads"></div>
+      <div class="bar2">
+        <button type="button" id="add">Add an ad</button>
+        <button type="button" id="reset">Clear all</button>
+        <button type="button" id="sample">Load sample</button>
+      </div>
+      <p class="note">Start date is the "Started running on" date in the Ad Library. Versions is the "N ads use this creative" count (1 if none shown).</p>
+    </div>
+  </div>
+
+  <div>
+    <h2 id="gap-title">The gap</h2>
+    <div class="gap" id="gap"></div>
+    <h2>Competitor ads, ranked by how long they've run</h2>
+    <div class="chart" id="chart"></div>
+    <p class="note" style="margin-top:14px">The Ad Library doesn't show results. Run time is the best public signal: nobody keeps paying for an ad that loses money. 90+ days proven, 60+ strong, 30+ promising, under 30 too new to judge. Extra versions add weight.</p>
+  </div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>Three spec ads to make</h2>
+  <p class="lede" style="margin-bottom:18px">Same angle, all-new words and visuals. Edit the hooks in your own words, then build them in Canva or CapCut with the prospect's photos.</p>
+  <div class="briefs" id="briefs"></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap pitch">
+  <div>
+    <h2>Pitch message</h2>
+    <label for="msg">Edit before sending. Attach the three mock-ups.</label>
+    <textarea id="msg"></textarea>
+    <div class="bar2"><button class="go" type="button" id="copy">Copy pitch</button><button type="button" id="copyf">Copy follow-ups</button><span class="ok" id="ok" role="status"></span></div>
+  </div>
+  <div class="panel">
+    <h2>Before you send</h2>
+    <ul class="rules">
+      <li>No competitor name, logo, photo, video or exact wording in the mock-ads.</li>
+      <li>Only claims the prospect can back up: real prices, real rating, real offer.</li>
+      <li>No "Are you…?" personal questions in the ad text (Meta rejects them).</li>
+      <li>Naming the competitor in your private pitch is fine: it's public Ad Library data.</li>
+      <li>Follow up on day 3 and day 7, then stop.</li>
+    </ul>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Your entries stay in this browser only. Sample data is fictional businesses.</div></footer>
+
+<script>
+{
+const HOOKS={
+  price:{n:'Price reveal',t:p=>`What does ${p.service} really cost in ${p.city}? Here's our price, no surprises.`,v:'Price on screen in the first second, then 3 quick shots of the place and team.'},
+  pain:{n:'Pain point',t:p=>`Tired of waiting weeks for ${p.service}? At ${p.name} you can book this week.`,v:'One relatable everyday moment, then the solution at their place.'},
+  proof:{n:'Proof / reviews',t:p=>`${p.reviews||'Hundreds of'} reviews, ${p.rating||'top'}★. Here's what people in ${p.city} say about ${p.name}.`,v:'Screenshots of 3 real Google reviews over photos of the work.'},
+  offer:{n:'Offer first',t:p=>`${p.offer||'This month only: a special offer'} at ${p.name}. Message us to book.`,v:'Offer in big text, then a clear shot of what they get.'},
+  question:{n:'Curiosity question',t:p=>`Why do people in ${p.city} travel across town for ${p.name}?`,v:'Answer the question in 3 fast cuts: the place, the result, the people.'},
+  bts:{n:'Behind the scenes',t:p=>`A day at ${p.name}: what really goes into your ${p.service}.`,v:'Phone-shot reel of the owner or team at work, natural sound.'},
+  myth:{n:'Myth-busting',t:p=>`"${p.service} is expensive." Not at ${p.name}. Here's why.`,v:'Bold myth on screen, crossed out, then the real answer and price.'}
+};
+const FORMATS=['Reel','Image','Carousel','Video'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const ago=n=>{const d=today();d.setDate(d.getDate()-n);return iso(d)};
+const parse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const daysOf=a=>{const d=parse(a.start);return d?Math.max(0,Math.round((today()-d)/864e5)):0};
+const tier=d=>d>=90?[3,'Proven']:d>=60?[2,'Strong']:d>=30?[1,'Promising']:[0,'Too new'];
+const score=a=>daysOf(a)*(1+0.15*(Math.max(1,+a.versions||1)-1));
+
+const SAMPLE=()=>({p:{name:'Sea Breeze Dental',owner:'Priya',niche:'dental clinic',city:'Panaji',rating:'4.8',reviews:'212',ads:'0',offer:'Free check-up and X-ray this month'},
+  ads:[
+  {comp:'Coastline Dental Care',hook:'price',format:'Reel',start:ago(118),versions:4,text:'Stop overpaying for cleaning. Our price, on screen.'},
+  {comp:'Coastline Dental Care',hook:'proof',format:'Carousel',start:ago(64),versions:2,text:'5 reviews from patients this month'},
+  {comp:'SmileWorks Goa',hook:'offer',format:'Image',start:ago(41),versions:1,text:'Free consultation for braces, this month only'},
+  {comp:'SmileWorks Goa',hook:'bts',format:'Reel',start:ago(12),versions:1,text:'A morning at the clinic'},
+  {comp:'Coastline Dental Care',hook:'pain',format:'Video',start:ago(9),versions:3,text:'Tooth pain at night? Same-day appointments'}]});
+const BLANK=()=>({p:{name:'',owner:'',niche:'',city:'',rating:'',reviews:'',ads:'',offer:''},ads:[{comp:'',hook:'price',format:'Reel',start:'',versions:1,text:''}]});
+
+let S;
+try{S=JSON.parse(localStorage.getItem('pitch-builder')||'null')}catch(e){S=null}
+if(!S||!S.p||!Array.isArray(S.ads))S=SAMPLE();
+let edited=false;
+const save=()=>{try{localStorage.setItem('pitch-builder',JSON.stringify(S))}catch(e){}};
+const PF=['name','owner','niche','city','rating','reviews','ads','offer'];
+
+function drawAds(){
+  $('ads').innerHTML=S.ads.map((a,i)=>`<div class="ad">
+    <div><label for="c${i}">Competitor</label><input id="c${i}" data-i="${i}" data-k="comp" value="${esc(a.comp)}"></div>
+    <div><label for="s${i}">Start date</label><input id="s${i}" type="date" data-i="${i}" data-k="start" value="${esc(a.start)}"></div>
+    <button type="button" class="x" data-del="${i}" aria-label="Remove ad ${i+1}" style="align-self:end">✕</button>
+    <div><label for="h${i}">Hook type</label><select id="h${i}" data-i="${i}" data-k="hook">${Object.entries(HOOKS).map(([k,h])=>`<option value="${k}"${a.hook===k?' selected':''}>${h.n}</option>`).join('')}</select></div>
+    <div><label for="f${i}">Format</label><select id="f${i}" data-i="${i}" data-k="format">${FORMATS.map(f=>`<option${a.format===f?' selected':''}>${f}</option>`).join('')}</select></div>
+    <div><label for="v${i}">Versions</label><input id="v${i}" type="number" min="1" data-i="${i}" data-k="versions" value="${esc(a.versions)}" style="width:5em"></div>
+    <div class="hook"><label for="t${i}">What the ad says (your notes)</label><input id="t${i}" data-i="${i}" data-k="text" value="${esc(a.text)}"></div>
+  </div>`).join('')||'<p class="empty">No ads yet. Add the competitor ads you found.</p>';
+}
+function ranked(){return S.ads.filter(a=>a.start).map(a=>({...a,d:daysOf(a),sc:score(a)})).sort((x,y)=>y.sc-x.sc)}
+function prospect(){const p=S.p;return{name:p.name||'your business',owner:p.owner||'there',city:p.city||'your area',service:p.niche?p.niche.replace(/ (clinic|studio|shop|salon|centre|center)$/i,'')+' care':'this',niche:p.niche||'business',rating:p.rating,reviews:p.reviews,offer:p.offer}}
+function draw(){
+  const r=ranked(),p=prospect(),max=Math.max(90,...r.map(a=>a.d));
+  const comps=[...new Set(S.ads.filter(a=>a.comp).map(a=>a.comp))];
+  const top=r[0];
+  $('gap').innerHTML=`<div class="hot"><strong>${esc(S.p.ads===''?'?':S.p.ads)}</strong><span>${esc(p.name)} active ads</span></div>
+    <div><strong>${S.ads.filter(a=>a.comp).length}</strong><span>competitor ads from ${comps.length} ${comps.length===1?'business':'businesses'}</span></div>
+    <div><strong>${top?top.d:0}</strong><span>days, longest-running</span></div>`;
+  $('chart').innerHTML=r.length?r.map((a,i)=>{const[t,l]=tier(a.d);return`<div class="row${i<3&&t>=1?' win':''}">
+    <div><b>${esc(a.comp||'Unnamed')} · ${esc(HOOKS[a.hook]?.n||a.hook)}<span class="tag t${t}">${l}</span></b>
+    <small>${esc(a.format)}${+a.versions>1?` · ${esc(a.versions)} versions`:''}${a.text?` · ${esc(a.text)}`:''}</small>
+    <div class="bar"><span style="width:${Math.min(100,a.d/max*100).toFixed(1)}%"></span></div></div>
+    <div class="days">${a.d}<small>days</small></div></div>`}).join(''):'<p class="empty">Add start dates to rank the ads.</p>';
+  const seen=new Set(),pick=[];
+  for(const a of r){if(!seen.has(a.hook)){seen.add(a.hook);pick.push(a)}if(pick.length===3)break}
+  for(const k of ['proof','offer','price']){if(pick.length<3&&!seen.has(k)){seen.add(k);pick.push({hook:k,format:'Image',d:null,comp:''})}}
+  $('briefs').innerHTML=pick.map(a=>{const h=HOOKS[a.hook];return`<article class="brief">
+    <div class="phone"><div class="who"><i></i>${esc(p.name)} · Sponsored</div><p>${esc(h.t(p))}</p><span class="cta">${a.format==='Reel'||a.format==='Video'?'Send WhatsApp message':'Book now'}</span></div>
+    <dl class="body"><dt>Angle</dt><dd>${esc(h.n)} · ${esc(a.format)}</dd>
+    <dt>Why</dt><dd>${a.d!=null?`${esc(a.comp)} has run this angle for ${a.d} days.`:'Filler: no competitor ad with this angle yet. A safe default for local businesses.'}</dd>
+    <dt>Visual plan</dt><dd>${esc(h.v)}</dd></dl></article>`}).join('');
+  if(!edited)$('msg').value=pitch(r,p,comps);
+}
+function pitch(r,p,comps){
+  const top=r[0],c=top?.comp||comps[0]||'a competitor';
+  const n=S.ads.filter(a=>a.comp===c).length;
+  const theirs=S.p.ads===''||+S.p.ads===0?`I couldn't find any ads for ${p.name}.`:`${p.name} has ${S.p.ads} running.`;
+  return`Hi ${p.owner}, I run ads for local ${p.niche}s in ${p.city}.
+
+I checked the Meta Ad Library: ${c} is running ${n} ad${n===1?'':'s'} right now${top?`, and one has been live for ${top.d} days, which usually means it's bringing them customers`:''}. ${theirs}
+
+So I made 3 ads for you using the same kind of angle, with your own photos${p.reviews?` and your ${p.reviews} reviews`:''} (attached). They're yours to keep either way.
+
+Want me to run them for 2 weeks and see what comes in?`}
+const FOLLOW=()=>{const p=prospect(),c=ranked()[0]?.comp||'your competitor';return`Day 3:
+Hi ${p.owner}, did you get a chance to look at the 3 ads? Happy to change the offer or photos if something feels off.
+
+Day 7:
+Last message from me on this. If you ever want to test ads, the 3 mock-ups are yours. ${c}'s ad is still running, by the way. Good luck with the season!`};
+
+function fillP(){for(const k of PF)$('p-'+k).value=S.p[k]??''}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='msg'){edited=true;return}
+  if(t.id?.startsWith('p-')){S.p[t.id.slice(2)]=t.value}
+  else if(t.dataset.k){S.ads[+t.dataset.i][t.dataset.k]=t.dataset.k==='versions'?Math.max(1,+t.value||1):t.value}
+  else return;
+  edited=false;save();draw();
+});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.k){S.ads[+e.target.dataset.i][e.target.dataset.k]=e.target.value;edited=false;save();draw()}});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){S.ads.splice(+d.dataset.del,1);save();drawAds();draw()}});
+$('add').onclick=()=>{S.ads.push({comp:S.ads.at(-1)?.comp||'',hook:'price',format:'Reel',start:'',versions:1,text:''});save();drawAds();draw();$('c'+(S.ads.length-1)).focus()};
+$('reset').onclick=()=>{S=BLANK();edited=false;save();fillP();drawAds();draw()};
+$('sample').onclick=()=>{S=SAMPLE();edited=false;save();fillP();drawAds();draw()};
+const copy=async txt=>{try{await navigator.clipboard.writeText(txt);$('ok').textContent='Copied'}catch(e){$('msg').select();$('ok').textContent='Select and copy manually'}setTimeout(()=>$('ok').textContent='',2500)};
+$('copy').onclick=()=>copy($('msg').value);
+$('copyf').onclick=()=>copy(FOLLOW());
+fillP();drawAds();draw();
+}
+</script>
+</body>
+</html>
